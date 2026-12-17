@@ -138,19 +138,23 @@ def check(api, args):
         assert result["status"]=="failed" and not calls and TOKEN not in json.dumps(result)
         call("PluginService/SetPluginActivation",**activation)
         if args.migration:
-            for selected, base, replacement in [(credential,ORIGIN,header),(wrong,ORIGIN,wrong),
-                                                  (credential,"https://other.invalid",credential)]:
+            for selected, base, replacement, config in [
+                (credential,ORIGIN,header,PAGE), (wrong,ORIGIN,wrong,PAGE),
+                (credential,"https://other.invalid",credential,PAGE),
+                (credential,ORIGIN,credential,dict(operation="page")),
+            ]:
                 flow=call("FlowService/CreateFlow",name="Notion blocker")["flow"]
                 start,=flow["nodes"]
                 flow.update(nodes=[start,dict(id="step",type=NATIVE,
-                    configJson=json.dumps(dict(PAGE,credential=selected,baseUrl=base)))],
+                    configJson=json.dumps(dict(config,credential=selected,baseUrl=base)))],
                     edges=[{"from":start["id"],"to":"step"}])
                 saved=call("FlowService/SaveFlow",flow=flow,expectedDraftVersion=flow["draftVersion"])["flow"]
                 preview=call("FlowService/ReviewPluginReplacement",flowId=saved["id"],nodeId="step",
                              draftVersion=saved["draftVersion"],credentialId=replacement)
                 assert preview["blockers"] and not preview.get("review")
             for config, selected in [(PAGE, credential),(CREATE, header),(SEARCH,credential)]:
-                api.migration(call,[(NATIVE,selected),(kind,selected)],config,activation)
+                api.migration(call,[(NATIVE,selected),(kind,selected)],config,activation,
+                              expected_note="Notion-Version 2022-06-28")
             assert not calls
             api.check_second_version(call,args.bundle,activation,flow_id)
         other=call("TeamService/CreateTenant",name="Second",slug="second")["tenantId"]
