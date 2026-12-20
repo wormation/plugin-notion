@@ -35,7 +35,7 @@
           },
           {
             "id": "read",
-            "type": "tenantpkg.notion.notion.pages@0.1.0:b0f25d42fe0acc8fbe9d7db1a416452902c91df98974f935b7ec9d20e99e7c54",
+            "type": "tenantpkg.notion.notion.pages@0.2.0:96c691c12bf70342f3408883a492a3fca2bbbede11954f0473e8f048decf26f1",
             "position": {
               "x": 270,
               "y": 0

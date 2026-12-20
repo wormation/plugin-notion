@@ -1,5 +1,5 @@
 id = "notion"
-version = "0.1.0"
+version = "0.2.0"
 kinds = ["notion.pages"]
 hosts = ["api.notion.com"]
 http_credential = true
